@@ -1,0 +1,16 @@
+name = "hackmyip-mcp"
+main = "src/server.ts"
+compatibility_date = "2026-06-11"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Canonical endpoint: https://hackmyip.com/mcp
+# This route is MORE specific than the main site's hackmyip.com/* route,
+# so Cloudflare gives it priority for /mcp only. Everything else on the
+# domain keeps hitting the main HackMyIP worker untouched.
+[[routes]]
+pattern = "hackmyip.com/mcp*"
+zone_name = "hackmyip.com"
+
+[observability]
+enabled = true

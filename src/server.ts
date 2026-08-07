@@ -1,0 +1,95 @@
+/**
+ * hackmyip-mcp — the no-key IP intelligence MCP server.
+ *
+ * A stateless remote MCP server (Streamable HTTP) that exposes the free,
+ * no-signup HackMyIP public API as agent tools. No API key, no OAuth, no
+ * account: point any MCP client at https://hackmyip.com/mcp and go.
+ */
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { registerTools } from "./tools";
+import { API_BASE, DOCS_URL, RATE_LIMIT } from "./api";
+
+const MCP_ROUTE = "/mcp";
+
+const ALLOWED_HOSTNAMES = [
+  "hackmyip.com",
+  "www.hackmyip.com",
+  "hackmyip-mcp.shitcoinape.workers.dev",
+  "localhost",
+  "127.0.0.1"
+];
+
+const handler = createMcpHandler(
+  (ctx) => {
+    const server = new McpServer({
+      name: "hackmyip",
+      version: "1.0.0",
+      title: "HackMyIP — free no-key IP intelligence"
+    });
+
+    // The IP the MCP request itself arrived from. Powers my_ip and the
+    // no-argument form of vpn_proxy_check.
+    const clientIp = ctx.requestInfo?.headers.get("cf-connecting-ip") ?? null;
+
+    registerTools(server, clientIp);
+    return server;
+  },
+  {
+    route: MCP_ROUTE,
+    // Open CORS: this server is deliberately public and unauthenticated.
+    corsOptions: { origin: "*" },
+    // The handler defaults to localhost/workers.dev only; the canonical
+    // endpoint lives on a custom domain, so allow it explicitly.
+    allowedHostnames: ALLOWED_HOSTNAMES,
+    allowedOriginHostnames: "*"
+  }
+);
+
+/** Small human/agent-readable landing payload for any non-MCP path. */
+function info(status: number, extra?: Record<string, unknown>): Response {
+  return Response.json(
+    {
+      name: "hackmyip-mcp",
+      description:
+        "The no-key IP intelligence MCP server. Streamable HTTP transport, no API key, no signup.",
+      mcp_endpoint: "https://hackmyip.com/mcp",
+      transport: "streamable-http",
+      auth: "none",
+      rate_limit: RATE_LIMIT,
+      upstream_api: API_BASE,
+      api_docs: DOCS_URL,
+      source: "https://github.com/0xvibly/hackmyip-mcp",
+      ...extra
+    },
+    {
+      status,
+      headers: {
+        "access-control-allow-origin": "*",
+        "cache-control": "public, max-age=300"
+      }
+    }
+  );
+}
+
+export default {
+  async fetch(request: Request, env: unknown, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+
+    // Discovery helper: /mcp/info and /.well-known/mcp describe the endpoint
+    // without speaking JSON-RPC. Everything else on /mcp goes to the handler.
+    if (url.pathname === "/.well-known/mcp" || url.pathname === "/mcp/info") {
+      return info(200);
+    }
+
+    if (url.pathname === MCP_ROUTE) {
+      return handler(request, env, ctx);
+    }
+
+    // The route pattern is hackmyip.com/mcp*, so anything else that lands here
+    // is an unmatched path — 404 it rather than soft-serving a landing page.
+    return info(404, {
+      error: `No such path: ${url.pathname}. The MCP endpoint is ${MCP_ROUTE}.`
+    });
+  }
+} satisfies ExportedHandler;
