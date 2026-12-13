@@ -12,5 +12,24 @@ workers_dev = true
 pattern = "hackmyip.com/mcp*"
 zone_name = "hackmyip.com"
 
+# Usage counter (tool name only, one call per tools/call, after the answer):
+# the owner's private stats worker. Service-binding calls are not billed as requests.
+[[services]]
+binding = "RV"
+service = "real-visits"
+entrypoint = "McpCount"
+
 [observability]
 enabled = true
+
+# ---------------- staging: own worker on workers.dev, no routes ----------------
+# npx wrangler deploy --env staging  ->  https://hackmyip-mcp-staging.shitcoinape.workers.dev/mcp
+[env.staging]
+name = "hackmyip-mcp-staging"
+workers_dev = true
+routes = []
+
+[[env.staging.services]]
+binding = "RV"
+service = "real-visits-staging"
+entrypoint = "McpCount"

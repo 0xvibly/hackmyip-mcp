@@ -16,9 +16,48 @@ const ALLOWED_HOSTNAMES = [
   "hackmyip.com",
   "www.hackmyip.com",
   "hackmyip-mcp.shitcoinape.workers.dev",
+  "hackmyip-mcp-staging.shitcoinape.workers.dev",
   "localhost",
   "127.0.0.1"
 ];
+
+/**
+ * Optional usage counter: a service binding to the owner's private stats
+ * worker (entrypoint McpCount). One call per tools/call, after the answer is
+ * sent (waitUntil), so it never slows or breaks a tool call. Counts only the
+ * tool name, nothing about the caller. Absent binding = no counting.
+ */
+interface Env {
+  RV?: { countMcp(site: string, tool: string): Promise<boolean> };
+}
+
+// The real tool names, read once from registerTools itself so the list can
+// never drift. Only these are counted (a made-up name in a tools/call is not).
+const TOOL_NAMES = new Set<string>();
+registerTools(
+  { registerTool: (name: string) => TOOL_NAMES.add(name) } as unknown as McpServer,
+  null
+);
+
+/** Tool names in a JSON-RPC POST body (one message or a batch); [] when none. */
+async function toolCalls(request: Request): Promise<string[]> {
+  if (request.method !== "POST") return [];
+  try {
+    const raw = await request.clone().text();
+    if (raw.length > 65536) return [];
+    const body: unknown = JSON.parse(raw);
+    const msgs = Array.isArray(body) ? body : [body];
+    const names: string[] = [];
+    for (const m of msgs.slice(0, 20)) {
+      const msg = m as { method?: unknown; params?: { name?: unknown } } | null;
+      const name = msg && msg.method === "tools/call" && msg.params ? msg.params.name : null;
+      if (typeof name === "string" && TOOL_NAMES.has(name)) names.push(name);
+    }
+    return names;
+  } catch {
+    return [];
+  }
+}
 
 const handler = createMcpHandler(
   (ctx) => {
@@ -73,7 +112,7 @@ function info(status: number, extra?: Record<string, unknown>): Response {
 }
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     // Discovery helper: /mcp/info and /.well-known/mcp describe the endpoint
@@ -83,7 +122,15 @@ export default {
     }
 
     if (url.pathname === MCP_ROUTE) {
-      return handler(request, env, ctx);
+      const calls = env.RV ? await toolCalls(request) : [];
+      const res = await handler(request, env, ctx);
+      if (calls.length && env.RV) {
+        const rv = env.RV;
+        ctx.waitUntil(
+          Promise.all(calls.map((t) => rv.countMcp("hackmyip.com", t))).catch(() => undefined)
+        );
+      }
+      return res;
     }
 
     // The route pattern is hackmyip.com/mcp*, so anything else that lands here
@@ -92,4 +139,4 @@ export default {
       error: `No such path: ${url.pathname}. The MCP endpoint is ${MCP_ROUTE}.`
     });
   }
-} satisfies ExportedHandler;
+} satisfies ExportedHandler<Env>;
