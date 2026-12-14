@@ -91,6 +91,14 @@ Restart Codex. No `codex mcp login` step — this server is authless.
 }
 ```
 
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/0xvibly/hackmyip-mcp
+```
+
+The repo root has a `gemini-extension.json` that points at the remote server, so there is nothing to build or run locally.
+
 ### Anything else
 
 Any client that speaks MCP **Streamable HTTP** works. Endpoint:

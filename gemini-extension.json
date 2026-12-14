@@ -1,0 +1,10 @@
+{
+  "name": "hackmyip",
+  "version": "1.0.1",
+  "description": "No-key IP intelligence: IP geolocation, VPN/proxy check, ASN, DNS, WHOIS, spam blacklists, email breach and SPF/DMARC checks, security headers, port scan, uptime. Remote MCP, no API key, no signup.",
+  "mcpServers": {
+    "hackmyip": {
+      "httpUrl": "https://hackmyip.com/mcp"
+    }
+  }
+}
