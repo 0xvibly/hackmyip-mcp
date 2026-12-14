@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { API_BASE, DOCS_URL, RATE_LIMIT, callApi, type ApiResult } from "./api";
 
-const SERVER_VERSION = "1.0.0";
+const SERVER_VERSION = "1.0.1";
 
 type ToolResult = {
   content: { type: "text"; text: string }[];
@@ -41,6 +41,29 @@ function respond(result: ApiResult, note?: string): ToolResult {
   return text(payload);
 }
 
+/**
+ * Title + MCP tool annotations for a read-only tool. Every tool here only reads:
+ * each one is a GET (or, for bulk_ip_lookup, a lookup POST) to the public
+ * HackMyIP API, and nothing is stored or changed anywhere. `openWorld` is true
+ * when the tool reaches outside data (IP registries, DNS, WHOIS/RDAP, DNSBLs,
+ * breach data, or a third-party host); false only for server_info, which
+ * describes this server itself.
+ *
+ * The Claude Connectors Directory and the ChatGPT apps directory require a
+ * `title` and `readOnlyHint` / `destructiveHint` on every tool.
+ */
+function readOnlyTool(title: string, openWorld = true) {
+  return {
+    title,
+    annotations: {
+      title,
+      readOnlyHint: true,
+      destructiveHint: false,
+      openWorldHint: openWorld
+    }
+  };
+}
+
 const IPV4_OR_IPV6 =
   /^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]{2,45})$/;
 
@@ -67,7 +90,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "server_info",
     {
-      title: "About this MCP server",
+      ...readOnlyTool("About this MCP server", false),
       description:
         "Describe this MCP server: what it wraps, the fact that it is completely free with no API key, no signup and no auth, the fair-use rate limit, the full tool list, and links to hackmyip.com and its API docs. Call this when the user asks what this server can do, whether it costs anything, or where the data comes from.",
       inputSchema: {}
@@ -125,7 +148,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "my_ip",
     {
-      title: "My IP address",
+      ...readOnlyTool("My IP address"),
       description:
         "Get the public IP address of the machine that opened this MCP connection, enriched with city/country, coordinates, timezone, ISP, ASN and hosting/proxy classification. Use this for 'what is my IP', 'where does the internet think I am', or a quick sanity check that a VPN is actually routing traffic. Note: this reflects the IP the MCP request arrived from, so if the client sits behind a corporate proxy or remote host, it reports that egress IP.",
       inputSchema: {}
@@ -149,7 +172,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "ip_lookup",
     {
-      title: "IP address lookup",
+      ...readOnlyTool("IP address lookup"),
       description:
         "Look up geolocation (city, region, country, lat/lon, timezone, postal code) plus ISP, ASN, organization and AS name for any public IPv4 or IPv6 address. The workhorse tool for 'where is this IP', triaging a log entry, or identifying who owns an address.",
       inputSchema: {
@@ -162,7 +185,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "bulk_ip_lookup",
     {
-      title: "Bulk IP lookup",
+      ...readOnlyTool("Bulk IP lookup"),
       description:
         "Look up country, city, ISP, organization and coordinates for up to 50 IP addresses in a single request. Much faster and far kinder to the rate limit than calling ip_lookup in a loop — always prefer this when you have more than a couple of addresses (e.g. a list from access logs or a firewall export).",
       inputSchema: {
@@ -180,7 +203,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "vpn_proxy_check",
     {
-      title: "VPN / proxy / datacenter check",
+      ...readOnlyTool("VPN / proxy / datacenter check"),
       description:
         "Classify an IP as hosting/datacenter, open proxy, or mobile-carrier, alongside its geolocation and network owner. Use it to decide whether traffic is likely a VPN, a cloud server or a real residential/mobile user — for fraud triage, abuse review, or checking whether your own VPN is being detected. Omit `ip` to check the connection this MCP request came from.",
       inputSchema: {
@@ -207,7 +230,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "asn_lookup",
     {
-      title: "ASN lookup",
+      ...readOnlyTool("ASN lookup"),
       description:
         "Resolve an Autonomous System by IP address, AS number, or organization name. Returns the AS number, network name, holder, description, RIR and whether the AS is currently announced. Use it to answer 'which network is this IP on', 'who is AS15169', or to find the ASNs belonging to a company.",
       inputSchema: {
@@ -225,7 +248,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "reverse_dns",
     {
-      title: "Reverse DNS (PTR) lookup",
+      ...readOnlyTool("Reverse DNS (PTR) lookup"),
       description:
         "Get the PTR hostname for an IPv4 or IPv6 address. Useful for identifying mail servers, confirming that a crawler really belongs to the bot it claims to be, or adding a human-readable name to a raw log IP.",
       inputSchema: {
@@ -239,7 +262,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "dns_lookup",
     {
-      title: "DNS record lookup",
+      ...readOnlyTool("DNS record lookup"),
       description:
         "Query live DNS records for a domain over public resolvers. Supports A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA and PTR. Use it to verify a deployment's DNS, inspect MX/SPF/DKIM/DMARC TXT records, check nameserver delegation, or confirm propagation after a change.",
       inputSchema: {
@@ -259,7 +282,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "whois_domain",
     {
-      title: "WHOIS / RDAP domain lookup",
+      ...readOnlyTool("WHOIS / RDAP domain lookup"),
       description:
         "Fetch registration data for a domain via RDAP: registrar, creation/expiration/last-updated dates, nameservers and EPP status codes. Use it to check domain age (a common trust signal), see when a domain expires, or find who it is registered through. Note that RDAP is a third-party registry service and can be temporarily unavailable — a failure here is upstream, not a bad query.",
       inputSchema: {
@@ -274,7 +297,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "ip_blacklist_check",
     {
-      title: "IP blacklist (DNSBL) check",
+      ...readOnlyTool("IP blacklist (DNSBL) check"),
       description:
         "Check an IPv4 address against 12 major spam and abuse blacklists (Spamhaus ZEN, Barracuda, SpamCop, UCEPROTECT and others) with a per-list LISTED / CLEAN / unavailable breakdown. Run this before sending bulk email from a new IP, or when mail is being rejected. Lists that refuse public queries are reported as 'unavailable' rather than falsely clean, so read total_checked alongside listed_count.",
       inputSchema: {
@@ -287,7 +310,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "email_breach_check",
     {
-      title: "Email breach check",
+      ...readOnlyTool("Email breach check"),
       description:
         "Check whether an email address appears in known data breaches, using the XposedOrNot breach database. Returns the number of breaches and the named services involved. Free alternative to paid breach-lookup APIs. The address is partially masked in the response.",
       inputSchema: {
@@ -304,7 +327,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "email_auth_check",
     {
-      title: "Email authentication (MX / SPF / DMARC) check",
+      ...readOnlyTool("Email authentication (MX / SPF / DMARC) check"),
       description:
         "Audit a domain's email authentication setup: MX records, SPF record and DMARC policy, with a pass/warn/fail verdict per mechanism and an overall grade. Use it when diagnosing deliverability, hardening a domain against spoofing, or reviewing a vendor's email posture.",
       inputSchema: {
@@ -318,7 +341,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "security_headers_check",
     {
-      title: "HTTP security headers audit",
+      ...readOnlyTool("HTTP security headers audit"),
       description:
         "Fetch a site and grade its HTTP security headers (A-F): CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, plus information-leak headers like Server and X-Powered-By. Each check comes back with the actual header value and an explanation. Use it for a quick security review of your own site or a third party's. Rate limited to 20 requests/minute.",
       inputSchema: {
@@ -337,7 +360,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "port_scan",
     {
-      title: "TCP port scan",
+      ...readOnlyTool("TCP port scan"),
       description:
         "Run a real server-side TCP connect scan against a public host. Each port comes back as open (handshake completed), closed (refused/reset), filtered (no response, likely firewalled) or blocked (Cloudflare blocks outbound to that port, e.g. 25/SMTP). With no `ports` argument a curated common-port catalog is scanned. Private, reserved and internal addresses are rejected. Only scan hosts you are authorized to test. Rate limited to 20 requests/minute and can take 20+ seconds.",
       inputSchema: {
@@ -367,7 +390,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
   server.registerTool(
     "site_status_check",
     {
-      title: "Is a site up or down",
+      ...readOnlyTool("Is a site up or down"),
       description:
         "Check whether a site is reachable from Cloudflare's network. Returns an up/down boolean, HTTP status code, response time in milliseconds, and the server / content-type headers. Use it to confirm an outage is real rather than local, or to verify a deployment is serving.",
       inputSchema: {
