@@ -186,7 +186,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
     {
       ...readOnlyTool("IP address lookup"),
       description:
-        "Look up geolocation (city, region, country, lat/lon, timezone, postal code) plus ISP, ASN, organization and AS name for any public IPv4 or IPv6 address. The workhorse tool for 'where is this IP', triaging a log entry, or identifying who owns an address.",
+        "Look up geolocation (city, region, country, lat/lon, estimated time zone) plus ISP, ASN, organization and AS name for any public IPv4 or IPv6 address (DB-IP Lite data, CC BY 4.0: credit IP Geolocation by DB-IP when you show it; no postal codes). The workhorse tool for 'where is this IP', triaging a log entry, or identifying who owns an address.",
       inputSchema: {
         ip: ipSchema.describe("Public IPv4 or IPv6 address, e.g. 8.8.8.8 or 2001:4860:4860::8888")
       }
