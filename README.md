@@ -133,7 +133,7 @@ Both the 2025-06-18 and 2026-07-28 protocol revisions are served.
 | `reverse_dns` | PTR hostname for an IP |
 | `dns_lookup` | A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA, PTR records |
 | `whois_domain` | RDAP registration data: registrar, creation/expiry dates, nameservers, EPP status |
-| `ip_blacklist_check` | 12 major spam/abuse DNSBLs with a per-list LISTED / CLEAN / unavailable breakdown |
+| `ip_blacklist_check` | 7 spam/abuse DNSBLs whose terms allow our use (SpamCop, Spam Eating Monkey, UCEPROTECT L1, PSBL, Mailspike, s5h, 0spam), per-list LISTED / CLEAN / unavailable |
 | `email_auth_check` | MX / SPF / DMARC posture for a domain with a pass-warn-fail verdict per mechanism |
 | `security_headers_check` | Graded (A–F) HTTP security header audit: CSP, HSTS, XFO, Referrer-Policy and more |
 | `port_scan` | Real server-side TCP connect scan — open / closed / filtered / blocked per port |

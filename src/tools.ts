@@ -143,7 +143,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
           "reverse_dns — PTR hostname for an IP",
           "dns_lookup — A/AAAA/MX/NS/TXT/CNAME/SOA/SRV/CAA/PTR records",
           "whois_domain — RDAP registration data (registrar, dates, nameservers, status)",
-          "ip_blacklist_check — 12 major spam/abuse DNSBLs",
+          "ip_blacklist_check — 7 spam/abuse DNSBLs whose terms allow our use",
           "email_auth_check — MX, SPF and DMARC posture for a domain",
           "security_headers_check — graded HTTP security header audit",
           "port_scan — real server-side TCP connect scan",
@@ -337,7 +337,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
     {
       ...readOnlyTool("IP blacklist (DNSBL) check"),
       description:
-        "Check an IPv4 address against 12 major spam and abuse blacklists (Spamhaus ZEN, Barracuda, SpamCop, UCEPROTECT and others) with a per-list LISTED / CLEAN / unavailable breakdown. Run this before sending bulk email from a new IP, or when mail is being rejected. Lists that refuse public queries are reported as 'unavailable' rather than falsely clean, so read total_checked alongside listed_count.",
+        "Check an IPv4 address against 7 spam and abuse blacklists whose terms allow our use (SpamCop, Spam Eating Monkey, UCEPROTECT L1, PSBL, Mailspike, s5h and 0spam) with a per-list LISTED / CLEAN / unavailable breakdown. Run this before sending bulk email from a new IP, or when mail is being rejected. Lists that refuse public queries are reported as 'unavailable' rather than falsely clean, so read total_checked alongside listed_count.",
       inputSchema: {
         ip: ipSchema.describe("IPv4 address to check (DNSBLs are IPv4-only in practice)")
       }
