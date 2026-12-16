@@ -63,7 +63,7 @@ const handler = createMcpHandler(
   (ctx) => {
     const server = new McpServer({
       name: "hackmyip",
-      version: "1.0.1",
+      version: "1.1.0",
       title: "HackMyIP — free no-key IP intelligence"
     });
 

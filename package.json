@@ -1,21 +1,51 @@
 {
   "name": "hackmyip-mcp",
-  "version": "1.0.1",
-  "private": true,
+  "version": "1.1.0",
+  "mcpName": "io.github.0xvibly/hackmyip-mcp",
   "type": "module",
-  "description": "The no-key IP intelligence MCP server — remote MCP wrapper around the free HackMyIP public API.",
+  "description": "The no-key IP intelligence MCP server: IP lookup, VPN/datacenter check, IP purity, DNS, WHOIS, blocklists. Remote at https://hackmyip.com/mcp, or `npx -y hackmyip-mcp` over stdio.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "ip",
+    "geolocation",
+    "vpn-detection",
+    "ip-purity",
+    "dns",
+    "whois",
+    "hackmyip"
+  ],
+  "homepage": "https://hackmyip.com/ip-mcp-server",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xvibly/hackmyip-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/0xvibly/hackmyip-mcp/issues"
+  },
   "license": "MIT",
+  "bin": {
+    "hackmyip-mcp": "bin/hackmyip-mcp.mjs"
+  },
+  "files": [
+    "bin/hackmyip-mcp.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/server": "2.0.0",
-    "agents": "^0.20.1",
-    "zod": "^4.4.3"
+    "typecheck": "tsc --noEmit",
+    "test:stdio": "node test/stdio-bridge.mjs"
   },
   "devDependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
+    "agents": "^0.20.1",
+    "zod": "^4.4.3",
     "@cloudflare/workers-types": "^5.20260729.1",
     "typescript": "^5.9.3",
     "wrangler": "^4.119.0"
