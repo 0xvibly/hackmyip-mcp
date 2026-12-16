@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { API_BASE, DOCS_URL, RATE_LIMIT, callApi, type ApiResult } from "./api";
 
-const SERVER_VERSION = "1.1.0";
+const SERVER_VERSION = "2.0.0";
 
 type ToolResult = {
   content: { type: "text"; text: string }[];
@@ -54,7 +54,7 @@ function respond(result: ApiResult, note?: string, web?: string): ToolResult {
  * each one is a GET (or, for bulk_ip_lookup, a lookup POST) to the public
  * HackMyIP API, and nothing is stored or changed anywhere. `openWorld` is true
  * when the tool reaches outside data (IP registries, DNS, WHOIS/RDAP, DNSBLs,
- * breach data, or a third-party host); false only for server_info, which
+ * or a third-party host); false only for server_info, which
  * describes this server itself.
  *
  * The Claude Connectors Directory and the ChatGPT apps directory require a
@@ -129,7 +129,7 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
             "Prefer bulk_ip_lookup over looping ip_lookup when checking many addresses."
         },
         terms:
-          "Free for commercial use: just link back to https://hackmyip.com. Lookups of other IPs use DB-IP Lite (CC BY 4.0): wherever you show those results, credit 'IP Geolocation by DB-IP' with a link to https://db-ip.com (each answer carries source and attribution). Breach and blocklist results pass on third-party data under those providers' own terms. Full terms: https://hackmyip.com/terms",
+          "Free for commercial use: just link back to https://hackmyip.com. Lookups of other IPs use DB-IP Lite (CC BY 4.0): wherever you show those results, credit 'IP Geolocation by DB-IP' with a link to https://db-ip.com (each answer carries source and attribution). Blocklist results pass on third-party data under those providers' own terms. Full terms: https://hackmyip.com/terms",
         data_handling:
           "This server stores nothing. Every tool is a stateless pass-through to the public hackmyip.com API and returns its JSON unchanged, plus a _web link to the matching hackmyip.com page.",
         upstream_reachable: live.ok,
@@ -144,7 +144,6 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
           "dns_lookup — A/AAAA/MX/NS/TXT/CNAME/SOA/SRV/CAA/PTR records",
           "whois_domain — RDAP registration data (registrar, dates, nameservers, status)",
           "ip_blacklist_check — 12 major spam/abuse DNSBLs",
-          "email_breach_check — XposedOrNot breach database",
           "email_auth_check — MX, SPF and DMARC posture for a domain",
           "security_headers_check — graded HTTP security header audit",
           "port_scan — real server-side TCP connect scan",
@@ -344,23 +343,6 @@ export function registerTools(server: McpServer, clientIp: string | null): void 
       }
     },
     async ({ ip }) => respond(await callApi(`/api/blacklist?ip=${encodeURIComponent(ip)}`), undefined, webLink("ip_blacklist_check", "/blacklist"))
-  );
-
-  server.registerTool(
-    "email_breach_check",
-    {
-      ...readOnlyTool("Email breach check"),
-      description:
-        "Check whether an email address appears in known data breaches, using the XposedOrNot breach database. Returns the number of breaches and the named services involved. Free alternative to paid breach-lookup APIs. The address is partially masked in the response.",
-      inputSchema: {
-        email: z
-          .string()
-          .trim()
-          .email()
-          .describe("Email address to check, e.g. someone@example.com")
-      }
-    },
-    async ({ email }) => respond(await callApi(`/api/breach?email=${encodeURIComponent(email)}`), undefined, webLink("email_breach_check", "/breach"))
   );
 
   server.registerTool(

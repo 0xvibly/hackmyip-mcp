@@ -134,7 +134,6 @@ Both the 2025-06-18 and 2026-07-28 protocol revisions are served.
 | `dns_lookup` | A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA, PTR records |
 | `whois_domain` | RDAP registration data: registrar, creation/expiry dates, nameservers, EPP status |
 | `ip_blacklist_check` | 12 major spam/abuse DNSBLs with a per-list LISTED / CLEAN / unavailable breakdown |
-| `email_breach_check` | Whether an email appears in known breaches (XposedOrNot database) |
 | `email_auth_check` | MX / SPF / DMARC posture for a domain with a pass-warn-fail verdict per mechanism |
 | `security_headers_check` | Graded (A–F) HTTP security header audit: CSP, HSTS, XFO, Referrer-Policy and more |
 | `port_scan` | Real server-side TCP connect scan — open / closed / filtered / blocked per port |
@@ -175,8 +174,8 @@ Free for commercial use: just link back to [hackmyip.com](https://hackmyip.com).
 comes from Cloudflare's data for the connection; lookups of other IPs use the DB-IP Lite database, licensed
 CC BY 4.0, so wherever you show those results, credit
 [IP Geolocation by DB-IP](https://db-ip.com). Each answer names its `source` and carries an
-`attribution` object. Breach results (XposedOrNot) and blocklist results pass on third-party data under
-those providers' own terms. Full terms: <https://hackmyip.com/terms>
+`attribution` object. Blocklist results pass on third-party data under those providers' own terms.
+Full terms: <https://hackmyip.com/terms>
 
 ## Privacy
 
@@ -206,7 +205,20 @@ stateless, no Durable Objects, no database.
 - API docs — <https://hackmyip.com/api-docs>
 - Check your own IP and VPN in the browser — <https://hackmyip.com/vpn-test?utm_source=github&utm_medium=hackmyip-mcp>
 - IP purity check (also `curl -sL hackmyip.com/check | sh`) — <https://hackmyip.com/ip-purity?utm_source=github&utm_medium=hackmyip-mcp>
-- Browser tools (VPN leak tests, fingerprinting, breach checks) — <https://hackmyip.com/tools>
+- Browser tools (VPN leak tests, fingerprinting) — <https://hackmyip.com/tools>
+
+## Changelog
+
+### 2.0.0 (2026-12-16)
+
+- **Removed `email_breach_check`** on 2026-12-16: the terms of its upstream breach data source do not
+  allow it for us. hackmyip.com removes its email breach check too. There is no replacement tool;
+  `tools/list` now returns 15 tools.
+- Added `ip_purity`: network type, DNS blocklists, a CGNAT hint and a verdict for an IP.
+- Added a `_web` link (the matching hackmyip.com page) to tool answers, and the terms of use to `server_info`.
+- Added the npm stdio bridge, `npx -y hackmyip-mcp`.
+- These additions were prepared as 1.1.0, which was never released. The removal of a tool is a breaking
+  change from 1.0.1 (the last deployed version), hence 2.0.0.
 
 ## License
 

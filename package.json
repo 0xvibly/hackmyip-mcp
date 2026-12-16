@@ -1,6 +1,6 @@
 {
   "name": "hackmyip-mcp",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "mcpName": "io.github.0xvibly/hackmyip-mcp",
   "type": "module",
   "description": "The no-key IP intelligence MCP server: IP lookup, VPN/datacenter check, IP purity, DNS, WHOIS, blocklists. Remote at https://hackmyip.com/mcp, or `npx -y hackmyip-mcp` over stdio.",

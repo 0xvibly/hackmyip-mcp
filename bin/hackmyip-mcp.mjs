@@ -14,7 +14,7 @@ if (!/^https:\/\//.test(URL_)) {
   process.stderr.write('hackmyip-mcp: HACKMYIP_MCP_URL must be an https:// URL\n');
   process.exit(2);
 }
-const UA = 'hackmyip-mcp-stdio/1.1.0 (+https://github.com/0xvibly/hackmyip-mcp)';
+const UA = 'hackmyip-mcp-stdio/2.0.0 (+https://github.com/0xvibly/hackmyip-mcp)';
 let protocolVersion = null;
 
 function write(msg) {
