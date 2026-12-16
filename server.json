@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.0xvibly/hackmyip-mcp",
   "title": "HackMyIP — no-key IP intelligence",
-  "description": "Free no-key IP intelligence: geolocation, VPN detection, DNS, WHOIS, blacklists, breach checks",
-  "version": "1.0.1",
+  "description": "Free no-key IP intelligence: geolocation, VPN detection, IP purity, DNS, WHOIS, blacklists",
+  "version": "2.0.0",
   "websiteUrl": "https://hackmyip.com",
   "repository": {
     "url": "https://github.com/0xvibly/hackmyip-mcp",
@@ -13,13 +13,25 @@
     {
       "src": "https://hackmyip.com/apple-touch-icon.png",
       "mimeType": "image/png",
-      "sizes": ["180x180"]
+      "sizes": [
+        "180x180"
+      ]
     }
   ],
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://hackmyip.com/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "hackmyip-mcp",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      }
     }
   ]
 }

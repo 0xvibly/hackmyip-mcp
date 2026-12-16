@@ -90,9 +90,12 @@ server changes materially, then re-run the publish workflow.
 
 ## 5. Tools (15)
 
-`server_info`, `my_ip`, `ip_lookup`, `bulk_ip_lookup`, `vpn_proxy_check`, `asn_lookup`,
-`reverse_dns`, `dns_lookup`, `whois_domain`, `ip_blacklist_check`, `email_breach_check`,
+`server_info`, `my_ip`, `ip_lookup`, `bulk_ip_lookup`, `vpn_proxy_check`, `ip_purity`,
+`asn_lookup`, `reverse_dns`, `dns_lookup`, `whois_domain`, `ip_blacklist_check`,
 `email_auth_check`, `security_headers_check`, `port_scan`, `site_status_check`.
+
+Updated 2026-12-16 for 2.0.0: `ip_purity` added, `email_breach_check` removed (the terms of
+its upstream breach data source do not allow it for us; see the README changelog).
 
 Every tool maps 1:1 onto an endpoint documented at <https://hackmyip.com/api-docs>, and
 each was curl-verified against production before being wrapped. Two behaviours worth
@@ -121,7 +124,6 @@ workers.dev mirror and the canonical `hackmyip.com/mcp`. Sample real responses:
 - `security_headers_check github.com` → grade A, score 85
 - `port_scan example.com 22,80,443` → all closed
 - `site_status_check example.com` → up, 200, 11 ms
-- `email_breach_check test@example.com` → 204 breaches
 - `dns_lookup github.com MX`, `asn_lookup AS13335`, `reverse_dns 8.8.8.8` → all correct
 
 Error paths verified too: `ip_lookup {"ip":"not-an-ip"}` → zod validation error with a

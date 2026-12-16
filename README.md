@@ -99,6 +99,19 @@ gemini extensions install https://github.com/0xvibly/hackmyip-mcp
 
 The repo root has a `gemini-extension.json` that points at the remote server, so there is nothing to build or run locally.
 
+### Clients that only run local (stdio) servers
+
+```json
+{
+  "mcpServers": {
+    "hackmyip": { "command": "npx", "args": ["-y", "hackmyip-mcp"] }
+  }
+}
+```
+
+`npx -y hackmyip-mcp` is a small stdio bridge with no dependencies (Node 18+): each message goes to
+`https://hackmyip.com/mcp` over HTTPS and the answer comes back unchanged.
+
 ### Anything else
 
 Any client that speaks MCP **Streamable HTTP** works. Endpoint:
@@ -115,12 +128,12 @@ Both the 2025-06-18 and 2026-07-28 protocol revisions are served.
 | `ip_lookup` | Geolocation, ISP, ASN, org and AS name for any IPv4/IPv6 |
 | `bulk_ip_lookup` | Up to 50 IPs in one request — use this instead of looping `ip_lookup` |
 | `vpn_proxy_check` | Datacenter / proxy / mobile-carrier classification for an IP (or your own) |
+| `ip_purity` | Is this IP clean? Network type (ISP, mobile, hosting, VPN), DNS blocklists, CGNAT hint and a verdict |
 | `asn_lookup` | ASN details by IP, AS number, or organization name |
 | `reverse_dns` | PTR hostname for an IP |
 | `dns_lookup` | A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA, PTR records |
 | `whois_domain` | RDAP registration data: registrar, creation/expiry dates, nameservers, EPP status |
-| `ip_blacklist_check` | 12 major spam/abuse DNSBLs with a per-list LISTED / CLEAN / unavailable breakdown |
-| `email_breach_check` | Whether an email appears in known breaches (XposedOrNot database) |
+| `ip_blacklist_check` | 7 spam/abuse DNSBLs whose terms allow our use (SpamCop, Spam Eating Monkey, UCEPROTECT L1, PSBL, Mailspike, s5h, 0spam), per-list LISTED / CLEAN / unavailable |
 | `email_auth_check` | MX / SPF / DMARC posture for a domain with a pass-warn-fail verdict per mechanism |
 | `security_headers_check` | Graded (A–F) HTTP security header audit: CSP, HSTS, XFO, Referrer-Policy and more |
 | `port_scan` | Real server-side TCP connect scan — open / closed / filtered / blocked per port |
@@ -129,6 +142,10 @@ Both the 2025-06-18 and 2026-07-28 protocol revisions are served.
 
 ### Things worth knowing
 
+- **Every answer has a `_web` link** to the hackmyip.com page that shows the same check (for example
+  the VPN leak test for `my_ip`), so an agent can hand the user a page to check their own browser.
+- **The hosting / proxy / mobile flags are an estimate** from the network (AS number and name) against
+  HackMyIP's own lists, not a proxy database. A new or small VPN can be missed.
 - **`my_ip` reports the IP the MCP request arrived from.** If your client runs on your
   laptop, that's your real public IP — which is exactly what makes "is my VPN actually
   working?" answerable. If it runs on a remote host or behind a corporate proxy, you get
@@ -150,6 +167,15 @@ to and no key that lifts it — it exists so the service stays free for everyone
 hit it, tools return the upstream 429 message and you should back off.
 
 Prefer `bulk_ip_lookup` over a loop of `ip_lookup` calls.
+
+## Terms
+
+Free for commercial use: just link back to [hackmyip.com](https://hackmyip.com). Your own IP's location
+comes from Cloudflare's data for the connection; lookups of other IPs use the DB-IP Lite database, licensed
+CC BY 4.0, so wherever you show those results, credit
+[IP Geolocation by DB-IP](https://db-ip.com). Each answer names its `source` and carries an
+`attribution` object. Blocklist results pass on third-party data under those providers' own terms.
+Full terms: <https://hackmyip.com/terms>
 
 ## Privacy
 
@@ -177,7 +203,22 @@ stateless, no Durable Objects, no database.
 
 - Website — <https://hackmyip.com>
 - API docs — <https://hackmyip.com/api-docs>
-- 50+ browser tools (VPN leak tests, fingerprinting, breach checks) — <https://hackmyip.com/tools>
+- Check your own IP and VPN in the browser — <https://hackmyip.com/vpn-test?utm_source=github&utm_medium=hackmyip-mcp>
+- IP purity check (also `curl -sL hackmyip.com/check | sh`) — <https://hackmyip.com/ip-purity?utm_source=github&utm_medium=hackmyip-mcp>
+- Browser tools (VPN leak tests, fingerprinting) — <https://hackmyip.com/tools>
+
+## Changelog
+
+### 2.0.0 (2026-12-16)
+
+- **Removed `email_breach_check`** on 2026-12-16: the terms of its upstream breach data source do not
+  allow it for us. hackmyip.com removes its email breach check too. There is no replacement tool;
+  `tools/list` now returns 15 tools.
+- Added `ip_purity`: network type, DNS blocklists, a CGNAT hint and a verdict for an IP.
+- Added a `_web` link (the matching hackmyip.com page) to tool answers, and the terms of use to `server_info`.
+- Added the npm stdio bridge, `npx -y hackmyip-mcp`.
+- These additions were prepared as 1.1.0, which was never released. The removal of a tool is a breaking
+  change from 1.0.1 (the last deployed version), hence 2.0.0.
 
 ## License
 
