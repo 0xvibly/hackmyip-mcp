@@ -1,0 +1,15 @@
+{
+  "name": "hackmyip",
+  "displayName": "HackMyIP",
+  "description": "Free no-key IP intelligence for your AI agent: IP lookup, VPN and datacenter detection, IP purity, DNS, WHOIS and blocklist checks, through the remote MCP server at https://hackmyip.com/mcp.",
+  "version": "2.0.0",
+  "author": {
+    "name": "HackMyIP",
+    "url": "https://hackmyip.com"
+  },
+  "homepage": "https://hackmyip.com",
+  "repository": "https://github.com/0xvibly/hackmyip-mcp",
+  "license": "MIT",
+  "logo": "https://hackmyip.com/apple-touch-icon.png",
+  "keywords": ["mcp", "ip", "geolocation", "vpn-detection", "ip-purity", "dns", "whois", "blocklist"]
+}
